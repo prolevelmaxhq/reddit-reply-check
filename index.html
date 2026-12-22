@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<title>Reddit Reply Check by ProLevelMax</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#161615;background:#f8f7f2;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1110px;margin:auto;padding:24px 32px 50px}header,.brand,.row,.action,.groupTitle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.groupTitle{justify-content:space-between}header{padding-bottom:20px;border-bottom:1px solid #dbdbd5}
+.brand{font-size:19px;letter-spacing:-.7px;font-weight:730;gap:7px}.brand svg{width:32px;height:32px}
+.badge,.sample{display:inline-flex;align-items:center;gap:7px;background:#e9eee8;color:#335845;font-size:13px;font-weight:600;border-radius:30px;padding:5px 12px}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#44755a}
+h1{font-size:clamp(40px,6.2vw,74px);line-height:1.02;letter-spacing:-.064em;margin:38px 0 12px;font-weight:770}
+h2,h3,p{margin:0}h2{font-size:21px;letter-spacing:-.55px}h3{font-size:16px}p,.muted{color:#565852}
+.lead{font-size:18px;margin-bottom:26px}button,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid #cecec7;cursor:pointer;font-size:14px;font-weight:620;line-height:1.4;padding:11px 16px;border-radius:10px}
+button:hover{background:#f0f1ed}.primary{color:#fff;background:#2F5BFF;border-color:#2F5BFF}.primary:hover{background:#2048df}
+.link{color:#244de3;border:0;background:none;padding:8px 2px}.link:hover{text-decoration:underline;background:none}
+button:focus-visible,textarea:focus,a:focus-visible,summary:focus-visible{outline:3px solid #2F5BFF;outline-offset:3px}
+.panel{border:1px solid #dcdcd5;background:#fff;border-radius:18px;padding:22px 24px}
+textarea{display:block;width:100%;resize:vertical;min-height:110px;border:1px solid #d5d7d5;background:#fbfbf9;border-radius:10px;padding:14px;margin:12px 0;font:14px/1.55 ui-monospace,Consolas,monospace}
+textarea::placeholder{color:#6a6b65}.small{font-size:14px}.status{margin-top:12px;font-size:14px;overflow-wrap:anywhere}.status:empty{margin-top:0}
+.error{color:#9b2828;font-weight:600}.sample{background:#fff0cd;color:#775100}
+#results{margin-top:28px}.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.group{border:1px solid #deded7;border-radius:14px;background:#fff;padding:16px;min-width:0}
+.group:first-child{background:#f1f4ff;border-color:#b6c5ff}.group:first-child .count{color:#264ee4}
+.count{font-size:32px;letter-spacing:-1.6px;font-weight:710;line-height:1.2}
+ul{padding:0;margin:10px 0 0;list-style:none}li{border-top:1px solid #deded9;padding:12px 0 4px;overflow-wrap:anywhere;font-size:15px;font-weight:580}
+li small{display:block;font-size:13px;color:#5a5c56;font-weight:400;margin-top:6px}
+a{color:#2149d8;text-decoration:underline;text-underline-offset:3px}a:hover{color:#112c8b}
+details{margin-top:22px;border-top:1px solid #d7d8d1;border-bottom:1px solid #d7d8d1;padding:16px 0}
+summary{cursor:pointer;font-weight:650}details p{margin:12px 0}#prompt{min-height:130px;background:white;font-family:inherit}
+footer{margin-top:20px;font-size:13px;color:#62645d} [hidden]{display:none!important}
+@media(max-width:740px){main{padding:18px 16px 36px}.panel{padding:16px}.groups{grid-template-columns:1fr}.lead{font-size:16px}.action{gap:8px}button{padding:10px 12px}.brand{font-size:17px}.badge{font-size:12px}.row{gap:5px}h1{margin-top:28px}#prompt{min-height:207px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2F5BFF"/><path d="M22.5 46V18.5h10.5a9 9 0 0 1 0 18H22.5" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="45" r="4.5" fill="#fff"/></svg>ProLevelMax</div>
+<span class="badge">Runs offline</span>
+</header>
+<h1>Reddit Reply Check</h1>
+<p class="lead">Find posts with zero comments in a Reddit feed. Review each thread before replying.</p>
+<section class="panel" aria-labelledby="input-heading">
+<div class="row"><h2 id="input-heading"><label for="source">Paste feed JSON</label></h2><button class="link" id="demo">Try a fictional example →</button></div>
+<p class="small" id="hint">Use the ProLevelMax items array or an object containing it. Your data stays in this tab.</p>
+<textarea id="source" rows="4" aria-describedby="hint" placeholder='[{"id":"abc123","title":"How can I filter a feed?","commentCount":0}]' spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><div class="action"><button class="primary" id="check">Check replies</button><button id="choose">Import JSON file</button>
+<input type="file" id="file" accept=".json,application/json" hidden><button class="link" id="clear">Clear</button></div>
+<span class="sample" id="example" hidden>Fictional example · no real posts</span></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<section id="results" hidden aria-labelledby="heading">
+<div class="row"><h2 id="heading">Reply check</h2><span id="summary" class="muted small"></span></div>
+<div class="groups" id="groups"></div>
+<p class="small">Only a numeric zero qualifies. Missing or invalid counts stay unknown. A reported comment may still leave a question unanswered.</p>
+</section>
+<details open>
+<summary>Need a Reddit feed? Copy a prompt for your connected AI assistant.</summary>
+<p class="small">Use a connected ProLevelMax account. Change r/n8n to your community. The assistant should quote first and wait for approval.</p>
+<textarea id="prompt" aria-label="Prompt to copy" readonly spellcheck="false">Use ProLevelMax to quote one page of the newest public posts in r/n8n. Show the maximum USD charge and stop. Only after I approve this exact request and a USD limit, recheck the quote. Stop if it changed or exceeds my limit. If approved, run once with no retries or pagination. Return only a JSON array of items with id, title, url and commentCount. Preserve missing counts. Do not post replies.</textarea>
+<div class="row"><div class="action"><button id="copy">Copy prompt</button><span class="small" id="copied" role="status"></span></div>
+<a class="small" href="https://prolevelmax.com/data/reddit/subreddit-feed" target="_blank" rel="noopener noreferrer">Reddit Subreddit Feed ↗</a></div>
+</details>
+<footer>Reddit Reply Check by ProLevelMax · No sign-in or API key required here. Opening an external link leaves this offline tool.</footer>
+</main>
+<script id="logic">
+"use strict";
+const LIMIT = 5000000;
+const exampleRows = [
+  {id:"demo1",title:"How can I remove duplicates from a weekly CSV?",commentCount:0},
+  {id:"demo2",title:"Can I pause a workflow during weekends?",commentCount:3},
+  {id:"demo3",title:"Which timezone does the scheduler use?"},
+  {id:"demo4",title:"Is there a way to preview a webhook payload?",commentCount:0},
+  {id:"demo2",title:"Can I pause a workflow during weekends?",commentCount:0}
+];
+function postId(value){
+  if(typeof value!=="string") return "";
+  const m=/^(?:t3_)?([a-z0-9]{1,40})$/i.exec(value.trim());
+  return m ? m[1].toLowerCase() : "";
+}
+function redditLink(raw){
+  if(typeof raw!=="string" || raw.length>2048 || /[\s\\\u0000-\u001f\u007f]/.test(raw)) return null;
+  const m=/^https:\/\/(?:(?:www|old|new|np|m)\.)?reddit\.com\/(?:r\/[a-z0-9_]+\/)?comments\/([a-z0-9]{1,40})(?:[/?#]|$)/i.exec(raw);
+  if(!m) return null;
+  const id=m[1].toLowerCase();
+  return {id,href:"https://www.reddit.com/comments/"+id+"/"};
+}
+function analyze(text){
+  if(!text.trim()) throw Error("Paste a feed, import a JSON file or try the fictional example.");
+  if(text.length>LIMIT) throw Error("This input is too large. Use a smaller feed.");
+  let value;
+  try{value=JSON.parse(text);}catch{throw Error("Invalid JSON. Paste the array or object without Markdown fences.");}
+  const rows=Array.isArray(value)?value:value?.items;
+  if(!Array.isArray(rows)) throw Error("Expected an array of posts or an object with an items array.");
+  if(rows.length>10000) throw Error("Use a feed with up to 10,000 rows.");
+  const posts=new Map();
+  let skipped=0;
+  for(const row of rows){
+    if(!row || typeof row!=="object" || Array.isArray(row)){skipped++;continue;}
+    const id=postId(row.id);
+    const link=redditLink(row.url);
+    const title=typeof row.title==="string"?row.title.trim().replace(/[\u202a-\u202e\u2066-\u2069]/g,""):"";
+    if(!id && !link && !title){skipped++;continue;}
+    const key=id||link?.id||Symbol();
+    const p=posts.get(key)||{title:"",href:"",max:0,unknown:false};
+    if(!p.title) p.title=title;
+    if(link && link.id===key) p.href=link.href;
+    if(Number.isSafeInteger(row.commentCount) && row.commentCount>=0) p.max=Math.max(p.max,row.commentCount);
+    else p.unknown=true;
+    posts.set(key,p);
+  }
+  const groups=[[],[],[]];
+  for(const p of posts.values()) groups[p.max>0?1:p.unknown?2:0].push(p);
+  return {groups,total:posts.size,duplicates:rows.length-skipped-posts.size,skipped};
+}
+</script>
+<script id="ui">
+"use strict";
+const byId=id=>document.getElementById(id);
+const source=byId("source"),results=byId("results"),statusLine=byId("status");
+let generation=0;
+function node(tag,text,cls){
+  const e=document.createElement(tag);
+  if(text!==undefined) e.textContent=text;
+  if(cls) e.className=cls;
+  return e;
+}
+function message(text,bad=false){
+  statusLine.textContent=text;
+  statusLine.className=bad?"status error":"status";
+}
+function invalidate(){
+  generation++;
+  results.hidden=true;
+  byId("groups").replaceChildren();
+  byId("example").hidden=true;
+  message("");
+}
+function render(){
+  const demo=!byId("example").hidden;
+  invalidate();
+  byId("example").hidden=!demo;
+  try{
+    const data=analyze(source.value);
+    const labels=["Zero comments","Has comments","Unknown count"];
+    data.groups.forEach((items,i)=>{
+      const card=node("section",undefined,"group");
+      const top=node("div",undefined,"groupTitle");
+      top.append(node("h3",labels[i]),node("span",String(items.length),"count"));
+      card.append(top);
+      const list=node("ul");
+      for(const p of items){
+        const entry=node("li"),title=node(p.href?"a":"span",p.title||"Untitled post");
+        title.dir="auto";
+        if(p.href){title.href=p.href;title.target="_blank";title.rel="noopener noreferrer";}
+        const count=i===2?"Count unavailable":p.max+(p.max===1?" comment":" comments");
+        entry.append(title,node("small",count+(p.href?" · Open on Reddit ↗":" · No post link")));
+        list.append(entry);
+      }
+      if(items.length) card.append(list);
+      else card.append(node("p","No posts in this group.","small"));
+      byId("groups").append(card);
+    });
+    byId("summary").textContent=data.total+" unique · "+data.duplicates+(data.duplicates===1?" duplicate merged":" duplicates merged")+" · "+data.skipped+(data.skipped===1?" invalid row skipped":" invalid rows skipped");
+    results.hidden=false;
+    message((demo?"Fictional example. ":"")+data.groups[0].length+" with zero comments out of "+data.total+(data.total===1?" unique post.":" unique posts."));
+  }catch(err){message(err.message,true);}
+}
+source.addEventListener("input",invalidate);
+byId("check").onclick=render;
+byId("demo").onclick=()=>{
+  source.value=JSON.stringify(exampleRows,null,2);
+  byId("example").hidden=false;
+  render();
+};
+byId("clear").onclick=()=>{invalidate();source.value="";source.focus();};
+byId("choose").onclick=()=>byId("file").click();
+byId("file").onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file) return;
+  event.target.value="";
+  invalidate();
+  const ticket=generation;
+  if(file.size>LIMIT) return message("Choose a JSON file no larger than 5 MB.",true);
+  try{
+    const text=await file.text();
+    if(ticket!==generation) return;
+    source.value=text;
+    render();
+  }catch{if(ticket===generation)message("Could not read this file. Paste the JSON instead.",true);}
+};
+byId("copy").onclick=async()=>{
+  const prompt=byId("prompt");
+  try{
+    await navigator.clipboard.writeText(prompt.value);
+    byId("copied").textContent="Copied";
+  }catch{
+    prompt.focus();prompt.select();
+    byId("copied").textContent="Prompt selected. Press Ctrl+C or ⌘C.";
+  }
+};
+</script>
+</body>
+</html>
